@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sistema-jefatura-civil
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        generateValue: true

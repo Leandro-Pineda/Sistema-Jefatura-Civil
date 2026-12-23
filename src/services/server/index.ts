@@ -1,6 +1,7 @@
 import cors from "cors";
 import express, { type Request, type Response } from "express";
 import mongoose from "mongoose";
+import path from "node:path";
 import { conectarDB } from "./db.js";
 import {
   autenticarSolicitud,
@@ -1422,6 +1423,32 @@ async function inicializarAdmin(): Promise<void> {
     "Se creó el usuario administrador inicial con la contraseña predeterminada. Cámbiela antes de usar el sistema en producción.",
   );
 }
+
+const raizProyecto = process.cwd();
+const paginasPublicas = new Set([
+  "index.html",
+  "login.html",
+  "atencion-ciudadano.html",
+  "control-bienes.html",
+  "control-estampillas.html",
+  "empleados.html",
+  "seguridad.html",
+]);
+
+app.use("/assets", express.static(path.join(raizProyecto, "assets")));
+app.use("/dist", express.static(path.join(raizProyecto, "dist")));
+
+app.get("/", (_req: Request, res: Response) => {
+  res.sendFile(path.join(raizProyecto, "index.html"));
+});
+
+app.get("/:pagina", (req: Request, res: Response) => {
+  if (paginasPublicas.has(req.params.pagina)) {
+    res.sendFile(path.join(raizProyecto, req.params.pagina));
+    return;
+  }
+  res.sendStatus(404);
+});
 
 async function iniciarServidor(): Promise<void> {
   await conectarDB();

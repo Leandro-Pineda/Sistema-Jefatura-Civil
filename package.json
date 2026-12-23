@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
+    "start": "npm run build && npx tsx src/services/server/index.ts",
     "server": "npx tsx watch src/services/server/index.ts"
   },
   "dependencies": {

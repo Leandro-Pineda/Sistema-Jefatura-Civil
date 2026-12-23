@@ -19,7 +19,7 @@ interface UsuarioAdministrado extends UsuarioSesion {
   activo: boolean;
 }
 
-const API_BASE_URL = "http://localhost:3000/api";
+const API_BASE_URL = "/api";
 const CLAVE_SESION = "sesion_jefatura";
 const CLAVE_TOKEN = "token_jefatura";
 const PAGINA_INICIO_POR_ROL: Readonly<Record<RolApp, string>> = {
