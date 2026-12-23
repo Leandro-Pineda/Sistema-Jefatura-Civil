@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Sistema de Gestión de la Jefatura Civil, módulo de Atención al Ciudadano."
+    />
+    <title>Atención al Ciudadano | Jefatura Civil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <link rel="stylesheet" href="./assets/css/scroll.css" />
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <div class="min-h-screen flex bg-slate-100">
+      <div id="menu-principal" data-pagina="atencion"></div>
+
+      <div class="min-w-0 flex-1">
+        <header class="border-b border-slate-200 bg-white">
+          <div
+            class="flex flex-col gap-4 px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between"
+          >
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-blue-800">
+                Módulo: Atención al Ciudadano
+              </p>
+              <nav
+                class="mt-3 flex items-center gap-2"
+                aria-label="Pestañas del módulo"
+                role="tablist"
+              >
+                <button
+                  id="boton-pestana-registro-diario"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-control-registros"
+                  aria-selected="true"
+                  class="rounded-md border border-blue-100 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-800"
+                  aria-current="page"
+                >
+                  Registro Diario
+                </button>
+                <button
+                  id="boton-pestana-resumen"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-resumen"
+                  aria-selected="false"
+                  class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Resumen
+                </button>
+                <button
+                  id="boton-pestana-detallado-atencion"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-reporte-detallado-atencion"
+                  aria-selected="false"
+                  class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Reporte detallado
+                </button>
+              </nav>
+            </div>
+            <div class="flex items-center gap-3 text-sm text-slate-500">
+              <svg
+                class="h-5 w-5 text-slate-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
+                />
+              </svg>
+              <time id="fecha-actual" class="font-medium text-slate-700"></time>
+            </div>
+          </div>
+        </header>
+
+        <main class="mx-auto max-w-7xl space-y-7 px-5 py-7 sm:px-8">
+          <section aria-label="Indicadores de la jornada">
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <article
+                id="tarjeta-atenciones-ciudadanos"
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500">
+                      Atenciones a Ciudadanos
+                    </p>
+                    <p
+                      id="contador-atenciones-ciudadanos"
+                      class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"
+                    >
+                      0
+                    </p>
+                  </div>
+                  <span class="rounded-lg bg-blue-50 p-2.5 text-blue-800">
+                    <svg
+                      class="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M16 19h5v-1a4 4 0 0 0-5.3-3.8M16 19H8m8 0v-1a4 4 0 0 0-8 0v1m8-11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+
+              <article
+                id="tarjeta-actividades-institucionales"
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500">
+                      Actividades Institucionales
+                    </p>
+                    <p
+                      id="contador-actividades-institucionales"
+                      class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"
+                    >
+                      0
+                    </p>
+                  </div>
+                  <span class="rounded-lg bg-indigo-50 p-2.5 text-indigo-800">
+                    <svg
+                      class="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+
+              <article
+                id="tarjeta-total-personas-atendidas"
+                class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2 xl:col-span-1"
+              >
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-slate-500">
+                      Total Personas Atendidas
+                    </p>
+                    <p
+                      id="contador-total-personas-atendidas"
+                      class="mt-3 text-3xl font-semibold tracking-tight text-slate-900"
+                    >
+                      0
+                    </p>
+                  </div>
+                  <span class="rounded-lg bg-emerald-50 p-2.5 text-emerald-800">
+                    <svg
+                      class="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-3v6m3-3h-6"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section
+            id="seccion-reporte-detallado-atencion"
+            class="hidden"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-detallado-atencion"
+            hidden
+          >
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+                <h2 class="font-semibold text-slate-900">Reporte detallado de atención al ciudadano</h2>
+                <p class="mt-1 text-sm text-slate-500">Detalle individual de cada registro, sin datos acumulados.</p>
+              </div>
+              <div id="controles-reporte-atencion"></div>
+              <div class="overflow-x-auto">
+                <table id="tabla-reporte-atencion" class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th class="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Fecha</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Tipo</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Detalle</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6">Sector</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-reporte-detallado-atencion-body" class="divide-y divide-slate-100">
+                    <tr><td colspan="4" class="px-5 py-12 text-center text-sm text-slate-500">Aún no hay registros cargados.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section
+            id="seccion-control-registros"
+            class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-registro-diario"
+          >
+            <div
+              class="flex flex-col gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+            >
+              <div>
+                <h2
+                  id="titulo-control-registros"
+                  class="text-lg font-semibold text-slate-900"
+                >
+                  Control de Registros
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                  Consulta y administra los registros de esta jornada.
+                </p>
+              </div>
+              <button
+                id="boton-abrir-formulario-registro"
+                type="button"
+                aria-expanded="false"
+                aria-controls="contenedor-formulario-registro"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2"
+              >
+                <span aria-hidden="true" class="text-lg leading-none">+</span>
+                Registrar
+              </button>
+            </div>
+
+            <div
+              id="contenedor-formulario-registro"
+              class="hidden border-b border-slate-200 bg-slate-50 px-5 py-6 sm:px-6"
+            >
+              <form id="formulario-registro" class="space-y-6">
+                <div>
+                  <label
+                    for="tipo-registro"
+                    class="mb-1.5 block text-sm font-medium text-slate-700"
+                  >
+                    ¿Qué desea registrar?
+                    <span class="text-rose-600" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="tipo-registro"
+                    name="tipo-registro"
+                    required
+                    class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition focus:border-blue-700 focus:ring-2 focus:ring-blue-100 sm:max-w-md"
+                  >
+                    <option value="">Seleccione una opción</option>
+                    <option value="ciudadano">Atención al Ciudadano</option>
+                    <option value="institucion">Actividad Institucional</option>
+                  </select>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div>
+                    <label
+                      for="fecha-registro"
+                      class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >
+                      Fecha
+                    </label>
+                    <input
+                      id="fecha-registro"
+                      name="fecha"
+                      type="date"
+                      required
+                      class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="sector-comunidad"
+                      class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >
+                      Sector / Comunidad
+                    </label>
+                    <input
+                      id="sector-comunidad"
+                      name="sector"
+                      type="text"
+                      required
+                      placeholder="Ej. Centro"
+                      class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-1">
+                    <label
+                      for="descripcion-registro"
+                      class="mb-1.5 block text-sm font-medium text-slate-700"
+                    >
+                      Descripción
+                    </label>
+                    <input
+                      id="descripcion-registro"
+                      name="descripcion"
+                      type="text"
+                      required
+                      placeholder="Descripción breve del registro"
+                      class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  id="contenedor-campos-ciudadano"
+                  class="hidden rounded-lg border border-blue-100 bg-white p-4 sm:p-5"
+                  aria-labelledby="titulo-campos-ciudadano"
+                >
+                  <h3
+                    id="titulo-campos-ciudadano"
+                    class="mb-4 text-sm font-semibold text-slate-800"
+                  >
+                    Datos de la atención
+                  </h3>
+                  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <label
+                        for="cedula-ciudadano"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Cédula
+                      </label>
+                      <input
+                        id="cedula-ciudadano"
+                        name="cedula"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="V-12345678"
+                        class="campo-ciudadano block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        for="nombre-completo"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Nombre Completo
+                      </label>
+                      <input
+                        id="nombre-completo"
+                        name="nombre"
+                        type="text"
+                        autocomplete="name"
+                        placeholder="Nombre y apellido"
+                        class="campo-ciudadano block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        for="telefono-ciudadano"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Teléfono
+                      </label>
+                      <input
+                        id="telefono-ciudadano"
+                        name="telefono"
+                        type="tel"
+                        autocomplete="tel"
+                        placeholder="0412-1234567"
+                        class="campo-ciudadano block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        for="tipo-tramite"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Tipo de Trámite
+                      </label>
+                      <select
+                        id="tipo-tramite"
+                        name="tipoTramite"
+                        class="campo-ciudadano block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      >
+                        <option value="">Seleccione un trámite</option>
+                        <option value="Constancia de Residencia">
+                          Constancia de Residencia
+                        </option>
+                        <option value="Fe de Vida">Fe de Vida</option>
+                        <option value="Estampilla">Estampilla</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  id="contenedor-campos-institucion"
+                  class="hidden rounded-lg border border-indigo-100 bg-white p-4 sm:p-5"
+                  aria-labelledby="titulo-campos-institucion"
+                >
+                  <h3
+                    id="titulo-campos-institucion"
+                    class="mb-4 text-sm font-semibold text-slate-800"
+                  >
+                    Datos de la actividad institucional
+                  </h3>
+                  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div>
+                      <label
+                        for="nombre-institucion"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Nombre de la Institución
+                      </label>
+                      <input
+                        id="nombre-institucion"
+                        name="institucion"
+                        type="text"
+                        placeholder="Nombre de la institución"
+                        class="campo-institucion block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        for="tipo-actividad"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Tipo de Actividad
+                      </label>
+                      <input
+                        id="tipo-actividad"
+                        name="tipoActividad"
+                        type="text"
+                        placeholder="Ej. Jornada comunitaria"
+                        class="campo-institucion block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        for="cantidad-asistentes"
+                        class="mb-1.5 block text-sm font-medium text-slate-700"
+                      >
+                        Cantidad de Asistentes
+                      </label>
+                      <input
+                        id="cantidad-asistentes"
+                        name="cantidadAsistentes"
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="0"
+                        class="campo-institucion block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  id="estado-formulario"
+                  class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+                  role="status"
+                  aria-live="polite"
+                ></div>
+
+                <div class="flex flex-wrap items-center justify-end gap-3">
+                  <button
+                    id="boton-cancelar-registro"
+                    type="button"
+                    class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    id="boton-guardar-registro"
+                    type="submit"
+                    class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2"
+                  >
+                    Guardar Registro
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="data-table-scroll overflow-x-auto" role="region" aria-label="Registros de atención de la jornada" tabindex="0">
+              <table class="min-w-full divide-y divide-slate-200 text-left">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th
+                      scope="col"
+                      class="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6"
+                    >
+                      Fecha
+                    </th>
+                    <th
+                      scope="col"
+                      class="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
+                    >
+                      Categoría
+                    </th>
+                    <th
+                      scope="col"
+                      class="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
+                    >
+                      Detalle / Trámite
+                    </th>
+                    <th
+                      scope="col"
+                      class="whitespace-nowrap px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
+                    >
+                      Sector
+                    </th>
+                    <th
+                      scope="col"
+                      class="whitespace-nowrap px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6"
+                    >
+                      Personas Atendidas
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="tabla-registros-body"
+                  class="divide-y divide-slate-100 bg-white"
+                >
+                  <tr id="estado-vacio-tabla">
+                    <td
+                      colspan="5"
+                      class="px-5 py-12 text-center text-sm text-slate-500 sm:px-6"
+                    >
+                      <div
+                        class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"
+                      >
+                        <svg
+                          class="h-5 w-5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          aria-hidden="true"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 7h8m-8 4h8m-8 4h4M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+                          />
+                        </svg>
+                      </div>
+                      Aún no hay registros cargados en esta jornada
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section
+            id="seccion-resumen"
+            class="hidden space-y-5"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-resumen"
+          >
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div>
+                <h2
+                  id="titulo-resumen-jornada"
+                  class="text-lg font-semibold text-slate-900"
+                >
+                  Resumen de la jornada
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                  Totales calculados a partir de los registros ingresados en esta sesión.
+                </p>
+              </div>
+              <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                <article class="rounded-lg bg-blue-50 p-4">
+                  <p class="text-sm font-medium text-blue-900">
+                    Atenciones a Ciudadanos
+                  </p>
+                  <p
+                    id="resumen-atenciones-ciudadanos"
+                    class="mt-2 text-2xl font-semibold text-blue-950"
+                  >
+                    0
+                  </p>
+                </article>
+                <article class="rounded-lg bg-indigo-50 p-4">
+                  <p class="text-sm font-medium text-indigo-900">
+                    Actividades Institucionales
+                  </p>
+                  <p
+                    id="resumen-actividades-institucionales"
+                    class="mt-2 text-2xl font-semibold text-indigo-950"
+                  >
+                    0
+                  </p>
+                </article>
+                <article class="rounded-lg bg-emerald-50 p-4">
+                  <p class="text-sm font-medium text-emerald-900">
+                    Total Personas Atendidas
+                  </p>
+                  <p
+                    id="resumen-total-personas-atendidas"
+                    class="mt-2 text-2xl font-semibold text-emerald-950"
+                  >
+                    0
+                  </p>
+                </article>
+              </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+                <h3 class="font-semibold text-slate-900">Registros por tipo</h3>
+                <p class="mt-1 text-sm text-slate-500">
+                  Cantidad de atenciones por trámite y actividades por categoría.
+                </p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6"
+                      >
+                        Tipo de registro
+                      </th>
+                      <th
+                        scope="col"
+                        class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 sm:px-6"
+                      >
+                        Cantidad
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="tabla-resumen-tipos-body"
+                    class="divide-y divide-slate-100"
+                  >
+                    <tr>
+                      <td
+                        colspan="2"
+                        class="px-5 py-8 text-center text-sm text-slate-500 sm:px-6"
+                      >
+                        Aún no hay registros para resumir.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="./assets/js/navegacion.js"></script>
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Módulo de Empleados de la Jefatura Civil." />
+    <title>Empleados | Jefatura Civil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <link rel="stylesheet" href="./assets/css/scroll.css" />
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <div class="min-h-screen flex bg-slate-100">
+      <div id="menu-principal" data-pagina="empleados"></div>
+      <div class="min-w-0 flex-1">
+        <header class="border-b border-slate-200 bg-white">
+          <div class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-blue-800">Módulo</p>
+              <h1 class="mt-1 text-xl font-semibold text-slate-900">Empleados</h1>
+              <nav class="mt-3 flex items-center gap-2" aria-label="Pestañas del módulo" role="tablist">
+                <button
+                  id="boton-pestana-registro-empleados"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-registro-empleados"
+                  aria-selected="true"
+                  class="rounded-md border border-blue-100 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-800"
+                >
+                  Registro
+                </button>
+                <button
+                  id="boton-pestana-resumen-empleados"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-resumen-empleados"
+                  aria-selected="false"
+                  class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Resumen
+                </button>
+                <button
+                  id="boton-pestana-administracion-empleados"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-administracion-empleados"
+                  aria-selected="false"
+                  class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Administración
+                </button>
+                <button
+                  id="boton-pestana-detallado-empleados"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-reporte-detallado-empleados"
+                  aria-selected="false"
+                  class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Reporte detallado
+                </button>
+              </nav>
+            </div>
+            <time class="fecha-actual text-sm font-medium text-slate-700"></time>
+          </div>
+        </header>
+
+        <main class="mx-auto max-w-7xl space-y-7 px-5 py-7 sm:px-8">
+          <section
+            id="seccion-registro-empleados"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-registro-empleados"
+          >
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 class="text-lg font-semibold text-slate-900">Registro de empleados</h2>
+                  <p class="mt-1 text-sm text-slate-500">Consulta y administra la información del personal.</p>
+                </div>
+                <button id="btn-agregar-empleado" type="button" aria-expanded="false" aria-controls="contenedor-formulario-empleado" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
+                  Registrar empleado
+                </button>
+              </div>
+
+              <div id="contenedor-formulario-empleado" class="mt-6 hidden rounded-lg border border-slate-200 bg-slate-50 p-4 sm:p-5" hidden>
+                <h3 class="text-base font-semibold text-slate-900">Datos del empleado</h3>
+                <form id="form-empleado" class="mt-4 space-y-6">
+                  <fieldset class="space-y-4">
+                    <legend class="text-sm font-semibold text-slate-700">Información personal y laboral</legend>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <label class="text-sm font-medium text-slate-700">
+                        Cargo
+                        <select id="select-cargo-empleado" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                          <option value="">Seleccione</option>
+                        </select>
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Cédula
+                        <input id="cedula-empleado" type="text" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Nombre completo
+                        <input id="nombre-completo-empleado" type="text" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Edad
+                        <input id="edad-empleado" type="number" min="0" step="1" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Género
+                        <select id="select-genero-empleado" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                          <option value="">Seleccione</option>
+                        </select>
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Teléfono
+                        <input id="telefono-empleado" type="tel" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Dirección
+                        <input id="direccion-empleado" type="text" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Condición laboral
+                        <select id="select-condicion-laboral" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                          <option value="">Seleccione</option>
+                        </select>
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Estatus
+                        <select id="select-estatus-empleado" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                          <option value="">Seleccione</option>
+                        </select>
+                      </label>
+                      <div id="grupo-detalle-cargo" class="hidden" hidden>
+                        <label class="text-sm font-medium text-slate-700" for="detalle-cargo-empleado">
+                          <span id="etiqueta-detalle-cargo">Detalle del cargo</span>
+                          <input id="detalle-cargo-empleado" type="text" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" disabled />
+                        </label>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="space-y-4">
+                    <legend class="text-sm font-semibold text-slate-700">Tallas de uniforme</legend>
+                    <div class="grid gap-4 sm:grid-cols-3">
+                      <label class="text-sm font-medium text-slate-700">
+                        Camisa
+                        <select id="select-talla-camisa" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                          <option value="">Seleccione</option>
+                        </select>
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Pantalón
+                        <input id="talla-pantalon-empleado" type="text" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                      <label class="text-sm font-medium text-slate-700">
+                        Calzado
+                        <input id="talla-calzado-empleado" type="text" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="space-y-4">
+                    <legend class="text-sm font-semibold text-slate-700">Información familiar</legend>
+                    <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                      <input id="check-tiene-hijos" type="checkbox" aria-controls="grupo-hijos" class="h-4 w-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700" />
+                      Tiene hijos
+                    </label>
+                    <div id="grupo-hijos" class="hidden space-y-4" hidden>
+                      <label class="block max-w-xs text-sm font-medium text-slate-700">
+                        Cantidad de hijos
+                        <input id="cantidad-hijos-empleado" type="number" min="1" step="1" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" disabled />
+                      </label>
+                      <div id="lista-hijos" class="space-y-3"></div>
+                    </div>
+                  </fieldset>
+
+                  <div class="flex justify-end gap-3">
+                    <button id="btn-cancelar-empleado" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cancelar</button>
+                    <button id="btn-guardar-empleado" type="submit" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Guardar empleado</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="data-table-scroll mt-6 overflow-x-auto" role="region" aria-label="Empleados registrados" tabindex="0">
+                <table class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cédula</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Nombre</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Edad</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Género</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cargo</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Condición laboral</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Tallas (camisa / pantalón / calzado)</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Hijos (nombre, edad y género)</th>
+                      <th scope="col" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Estatus</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-empleados-body" class="divide-y divide-slate-100">
+                    <tr>
+                      <td colspan="9" class="px-5 py-10 text-center text-sm text-slate-500 sm:px-6">Aún no hay empleados registrados.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section
+            id="seccion-resumen-empleados"
+            class="hidden space-y-5"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-resumen-empleados"
+            hidden
+          >
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Resumen del personal</h2>
+                <p class="mt-1 text-sm text-slate-500">Totales y distribuciones calculadas a partir de los empleados registrados en esta sesión.</p>
+              </div>
+              <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                <article class="rounded-lg bg-blue-50 p-4">
+                  <p class="text-sm font-medium text-blue-900">Total de empleados</p>
+                  <p id="total-empleados" class="mt-2 text-2xl font-semibold text-blue-950">0</p>
+                </article>
+                <article class="rounded-lg bg-indigo-50 p-4">
+                  <p class="text-sm font-medium text-indigo-900">Empleados con hijos</p>
+                  <p id="total-empleados-hijos" class="mt-2 text-2xl font-semibold text-indigo-950">0</p>
+                </article>
+                <article class="rounded-lg bg-emerald-50 p-4">
+                  <p class="text-sm font-medium text-emerald-900">Total de hijos del personal</p>
+                  <p id="total-hijos-personal" class="mt-2 text-2xl font-semibold text-emerald-950">0</p>
+                </article>
+              </div>
+            </section>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4"><h3 class="font-semibold text-slate-900">Empleados por género</h3></div>
+                <table class="min-w-full text-left">
+                  <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Género</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Cantidad</th></tr></thead>
+                  <tbody id="tabla-resumen-generos-empleados" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </section>
+              <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4"><h3 class="font-semibold text-slate-900">Hijos por género</h3></div>
+                <table class="min-w-full text-left">
+                  <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Género</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Cantidad</th></tr></thead>
+                  <tbody id="tabla-resumen-generos-hijos" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </section>
+              <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4"><h3 class="font-semibold text-slate-900">Empleados por cargo</h3></div>
+                <table class="min-w-full text-left">
+                  <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Cargo</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Cantidad</th></tr></thead>
+                  <tbody id="tabla-resumen-cargos-empleados" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </section>
+              <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4"><h3 class="font-semibold text-slate-900">Por condición laboral</h3></div>
+                <table class="min-w-full text-left">
+                  <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Condición</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Cantidad</th></tr></thead>
+                  <tbody id="tabla-resumen-condiciones-empleados" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </section>
+              <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4"><h3 class="font-semibold text-slate-900">Tallas de camisa</h3></div>
+                <table class="min-w-full text-left">
+                  <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Talla</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Cantidad</th></tr></thead>
+                  <tbody id="tabla-resumen-camisas-empleados" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </section>
+              <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4"><h3 class="font-semibold text-slate-900">Tallas de calzado</h3></div>
+                <table class="min-w-full text-left">
+                  <thead class="bg-slate-50"><tr><th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Talla</th><th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Cantidad</th></tr></thead>
+                  <tbody id="tabla-resumen-calzado-empleados" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </section>
+            </div>
+          </section>
+          <section
+            id="seccion-administracion-empleados"
+            class="hidden space-y-5"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-administracion-empleados"
+            hidden
+          >
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                <h2 class="text-lg font-semibold text-slate-900">Administración del personal</h2>
+                <p class="mt-1 text-sm text-slate-500">Consulta los permisos registrados y administra las vacaciones de cada empleado.</p>
+                </div>
+                <button id="boton-registrar-permiso" type="button" class="shrink-0 rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">Registrar permiso</button>
+              </div>
+              <div
+                id="estado-administracion-empleados"
+                class="mt-4 hidden rounded-lg border px-4 py-3 text-sm"
+                role="status"
+                aria-live="polite"
+              ></div>
+            </section>
+
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="flex flex-col gap-4 bg-gradient-to-r from-blue-950 to-blue-800 px-5 py-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-blue-200">Control diario</p>
+                  <h3 class="mt-1 text-lg font-semibold">Asistencia del personal</h3>
+                  <p class="mt-1 text-sm text-blue-100">Marca quién asistió; el resto quedará como inasistencia. El registro del día se puede editar.</p>
+                </div>
+                <button
+                  id="boton-abrir-asistencia"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="panel-asistencia-diaria"
+                  class="shrink-0 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-blue-950 transition hover:bg-blue-50"
+                >
+                  Tomar asistencia diaria
+                </button>
+              </div>
+              <div id="panel-asistencia-diaria" class="hidden p-5 sm:p-6" hidden>
+                <div class="grid gap-4 lg:grid-cols-[minmax(220px,0.7fr)_1.3fr]">
+                  <div class="space-y-4">
+                    <label class="block text-sm font-semibold text-slate-700">
+                      Fecha de asistencia
+                      <input id="fecha-asistencia" type="date" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" />
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                      <article class="rounded-lg bg-emerald-50 p-3">
+                        <p class="text-xs font-medium text-emerald-800">Presentes</p>
+                        <p id="total-asistencia-presentes" class="mt-1 text-2xl font-semibold text-emerald-950">0</p>
+                      </article>
+                      <article class="rounded-lg bg-rose-50 p-3">
+                        <p class="text-xs font-medium text-rose-800">Inasistencias</p>
+                        <p id="total-asistencia-ausentes" class="mt-1 text-2xl font-semibold text-rose-950">0</p>
+                      </article>
+                    </div>
+                    <p id="estado-asistencia-diaria" class="hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></p>
+                  </div>
+                  <form id="formulario-asistencia-diaria" class="min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h4 class="font-semibold text-slate-900">Personal convocado</h4>
+                        <p class="mt-1 text-xs text-slate-500">Permiso, reposo y vacaciones se excluyen del conteo diario.</p>
+                      </div>
+                      <div class="flex flex-wrap gap-2">
+                        <button id="boton-marcar-todos-presentes" type="button" class="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50">Marcar todos</button>
+                        <button id="boton-desmarcar-todos-presentes" type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">Desmarcar</button>
+                      </div>
+                    </div>
+                    <div id="lista-personal-asistencia" class="mt-3 max-h-[28rem] divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
+                      <p class="p-4 text-sm text-slate-500">Selecciona una fecha para cargar el personal.</p>
+                    </div>
+                    <div id="lista-personal-excluido" class="mt-3 hidden rounded-lg bg-amber-50 p-3" hidden></div>
+                    <div class="mt-4 flex justify-end">
+                      <button id="boton-guardar-asistencia" type="submit" class="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">Guardar asistencia</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+                <h3 class="font-semibold text-slate-900">Reporte de asistencia</h3>
+                <p class="mt-1 text-sm text-slate-500">Consulta los registros guardados por período y compara presentes e inasistencias.</p>
+              </div>
+              <form id="formulario-filtro-asistencia" class="grid gap-3 border-b border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:px-6">
+                <label class="text-sm font-medium text-slate-700">Desde
+                  <input id="reporte-asistencia-desde" name="desde" type="date" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                </label>
+                <label class="text-sm font-medium text-slate-700">Hasta
+                  <input id="reporte-asistencia-hasta" name="hasta" type="date" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                </label>
+                <label class="text-sm font-medium text-slate-700">Filtrar por nombre o cédula
+                  <input id="filtro-nombre-asistencia" type="search" autocomplete="off" placeholder="Escribe para filtrar la tabla individual" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                </label>
+                <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Consultar reporte</button>
+              </form>
+              <p id="estado-reporte-asistencia" class="px-5 pt-4 text-sm text-slate-500 sm:px-6" role="status" aria-live="polite"></p>
+              <div class="grid gap-3 px-5 py-4 sm:grid-cols-3 sm:px-6">
+                <article class="rounded-lg bg-emerald-50 p-3"><p class="text-xs font-medium text-emerald-800">Asistencias acumuladas</p><p id="reporte-total-presentes" class="mt-1 text-xl font-semibold text-emerald-950">0</p></article>
+                <article class="rounded-lg bg-rose-50 p-3"><p class="text-xs font-medium text-rose-800">Inasistencias acumuladas</p><p id="reporte-total-ausentes" class="mt-1 text-xl font-semibold text-rose-950">0</p></article>
+                <article class="rounded-lg bg-amber-50 p-3"><p class="text-xs font-medium text-amber-800">Exclusiones justificadas acumuladas</p><p id="reporte-total-excluidos" class="mt-1 text-xl font-semibold text-amber-950">0</p></article>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50"><tr>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Fecha</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Convocados</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Asistencias</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Inasistencias</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Excluidos</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-slate-500">Registrado por</th>
+                  </tr></thead>
+                  <tbody id="tabla-reporte-asistencia" class="divide-y divide-slate-100">
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">Consulta un rango de fechas para ver el reporte.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="border-t border-slate-200 px-5 py-4 sm:px-6">
+                <h4 class="font-semibold text-slate-900">Asistencia por empleado en el período</h4>
+                <p class="mt-1 text-xs text-slate-500">El filtro por nombre o cédula solo modifica esta tabla; los totales del período se mantienen completos.</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50"><tr>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Empleado</th>
+                    <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Cédula</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Asistencias</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Inasistencias</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-slate-500">Exclusiones</th>
+                  </tr></thead>
+                  <tbody id="tabla-detalle-personas-asistencia" class="divide-y divide-slate-100">
+                    <tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">Consulta un rango de fechas para ver el detalle.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div>
+                <h3 class="font-semibold text-slate-900">Permisos y vacaciones por empleado</h3>
+                <p class="mt-1 text-sm text-slate-500">Consulta el historial y registra novedades individuales del personal.</p>
+              </div>
+              <div
+                id="lista-administracion-empleados"
+                class="mt-5 space-y-3"
+                aria-live="polite"
+              >
+                <p class="rounded-lg border border-slate-200 p-5 text-sm text-slate-500">Cargando empleados...</p>
+              </div>
+            </section>
+            <dialog id="modal-registro-permiso" class="w-[calc(100%-2rem)] max-w-xl rounded-2xl p-0 shadow-2xl backdrop:bg-slate-950/50">
+              <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                <div>
+                  <h3 class="font-semibold text-slate-900">Registrar permiso</h3>
+                  <p class="mt-1 text-sm text-slate-500">Selecciona al empleado y guarda la fecha con su observación.</p>
+                </div>
+                <button id="boton-cerrar-modal-permiso" type="button" aria-label="Cerrar ventana" class="rounded-lg px-3 py-1 text-xl text-slate-500 hover:bg-slate-100">×</button>
+              </div>
+              <form id="formulario-registro-permiso" class="space-y-4 p-5">
+                <label class="block text-sm font-medium text-slate-700">Empleado
+                  <select id="permiso-empleado" name="empleadoId" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+                    <option value="">Cargando empleados...</option>
+                  </select>
+                </label>
+                <label class="block text-sm font-medium text-slate-700">Fecha del permiso
+                  <input id="permiso-fecha" name="fecha" type="date" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" />
+                </label>
+                <label class="block text-sm font-medium text-slate-700">Observación
+                  <textarea name="observacion" required maxlength="1000" rows="3" placeholder="Escribe el motivo o detalle del permiso" class="mt-1 block w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5"></textarea>
+                </label>
+                <div class="flex justify-end gap-2">
+                  <button id="boton-cancelar-modal-permiso" type="button" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+                  <button type="submit" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Guardar permiso</button>
+                </div>
+              </form>
+            </dialog>
+          </section>
+          <section
+            id="seccion-reporte-detallado-empleados"
+            class="hidden"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-detallado-empleados"
+            hidden
+          >
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+                <h2 class="font-semibold text-slate-900">Reporte detallado del personal</h2>
+                <p class="mt-1 text-sm text-slate-500">Datos individuales y conteos históricos acumulados de asistencia, permisos e inasistencias.</p>
+              </div>
+              <div id="controles-reporte-empleados"></div>
+              <div class="data-table-scroll overflow-x-auto">
+                <table id="tabla-reporte-empleados" class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cédula</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Nombre</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Edad</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Género</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cargo</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Condición</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Tallas C/P/C</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Hijos</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Estatus</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Asistencias</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Permisos</th>
+                      <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Inasistencias</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-reporte-detallado-empleados-body" class="divide-y divide-slate-100">
+                    <tr><td colspan="12" class="px-5 py-10 text-center text-sm text-slate-500">Aún no hay empleados registrados.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="./assets/js/navegacion.js"></script>
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>
