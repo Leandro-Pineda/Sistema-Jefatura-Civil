@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Inicio de sesión del Sistema de Gestión de la Jefatura Civil." />
+    <title>Acceso al Sistema | Jefatura Civil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 text-slate-800 antialiased">
+    <main class="w-full max-w-md">
+      <section class="rounded-2xl border border-slate-200 bg-white p-7 shadow-lg sm:p-9">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-blue-900 text-white" aria-hidden="true">
+          <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6" />
+          </svg>
+        </div>
+        <div class="mt-5 text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-800">Sistema de Gestión</p>
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Jefatura Civil - Acceso al Sistema</h1>
+          <p class="mt-2 text-sm text-slate-500">Ingrese sus credenciales para continuar.</p>
+        </div>
+
+        <form id="formulario-login" class="mt-7 space-y-5">
+          <label class="block text-sm font-medium text-slate-700">
+            Usuario
+            <input name="username" type="text" autocomplete="username" required autofocus class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none transition focus:border-blue-700 focus:ring-2 focus:ring-blue-100" />
+          </label>
+          <label class="block text-sm font-medium text-slate-700">
+            Contraseña
+            <input name="password" type="password" autocomplete="current-password" required class="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm outline-none transition focus:border-blue-700 focus:ring-2 focus:ring-blue-100" />
+          </label>
+          <p id="mensaje-error-login" class="hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800" role="alert" aria-live="polite"></p>
+          <button type="submit" class="w-full rounded-lg bg-blue-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
+            Ingresar
+          </button>
+        </form>
+        <p class="mt-6 text-center text-xs text-slate-400">Acceso restringido al personal autorizado.</p>
+      </section>
+    </main>
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>
