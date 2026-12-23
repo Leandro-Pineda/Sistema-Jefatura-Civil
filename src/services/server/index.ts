@@ -28,6 +28,12 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/api", (_req: Request, res: Response, next) => {
+  void asegurarServicios().then(
+    () => next(),
+    (error: unknown) => manejarError(res, error),
+  );
+});
 
 class ErrorSolicitud extends Error {
   constructor(
@@ -1424,6 +1430,28 @@ async function inicializarAdmin(): Promise<void> {
   );
 }
 
+let serviciosListos: Promise<void> | undefined;
+
+function asegurarServicios(): Promise<void> {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (serviciosListos === undefined) {
+    const inicializacion = (async () => {
+      await conectarDB();
+      await inicializarAdmin();
+    })();
+    serviciosListos = inicializacion.then(
+      () => {
+        serviciosListos = undefined;
+      },
+      (error: unknown) => {
+        serviciosListos = undefined;
+        throw error;
+      },
+    );
+  }
+  return serviciosListos;
+}
+
 const raizProyecto = process.cwd();
 const paginasPublicas = new Set([
   "index.html",
@@ -1450,10 +1478,8 @@ app.get("/:pagina", (req: Request, res: Response) => {
   res.sendStatus(404);
 });
 
-async function iniciarServidor(): Promise<void> {
-  await conectarDB();
-  await inicializarAdmin();
-
+export async function iniciarServidor(): Promise<void> {
+  await asegurarServicios();
   const port = Number(process.env.PORT) || 3000;
   const servidor = app.listen(port, () => {
     console.info(`Servidor API escuchando en el puerto ${port}.`);
@@ -1483,8 +1509,4 @@ async function iniciarServidor(): Promise<void> {
   });
 }
 
-void iniciarServidor().catch((error: unknown) => {
-  const mensaje = error instanceof Error ? error.message : String(error);
-  console.error(`No se pudo iniciar el servidor: ${mensaje}`);
-  process.exitCode = 1;
-});
+export default app;

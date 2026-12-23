@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "start": "npm run build && npx tsx src/services/server/index.ts",
-    "server": "npx tsx watch src/services/server/index.ts"
+    "start": "npm run build && node dist/services/server/local.js",
+    "server": "npx tsx watch src/services/server/local.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
