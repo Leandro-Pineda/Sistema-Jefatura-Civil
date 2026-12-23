@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/prepare-public.mjs",
     "start": "npm run build && node dist/services/server/local.js",
     "server": "npx tsx watch src/services/server/local.ts"
   },
