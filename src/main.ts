@@ -223,11 +223,41 @@ function iniciarAtenciones(): void {
 }
 
 function iniciarBienes(): void {
-  const reporte = new CReporteBienes(new ReporteBienes(), new VReporteBienes());
+  const vista = new VReporteBienes();
+  const reporte = new CReporteBienes(new ReporteBienes(), vista);
   reporte.actualizarVista();
   new CBienBase(new VBienBase(), reporte).iniciarControlador();
+  vista.enlazarEventoGuardarMonitoreo((event) => {
+    event.preventDefault();
+    vista.mostrarEstadoMonitoreo("", false);
+    const formulario = event.currentTarget;
+    const boton = formulario instanceof HTMLFormElement
+      ? formulario.querySelector<HTMLButtonElement>('button[type="submit"]')
+      : null;
+    if (boton?.disabled) return;
+    if (boton !== null) boton.disabled = true;
+    void (async () => {
+      try {
+        await reporte.registrarMonitoreo(vista.obtenerDatosMonitoreo());
+        vista.mostrarEstadoMonitoreo("Monitoreo guardado correctamente.", false);
+      } catch (error: unknown) {
+        vista.mostrarEstadoMonitoreo(
+          `No se pudo guardar el monitoreo: ${mostrarError(error)}`,
+          true,
+        );
+      } finally {
+        if (boton !== null) boton.disabled = false;
+      }
+    })();
+  });
   void reporte.cargarRegistros().catch((error: unknown) => {
     window.alert(`No se pudieron cargar los bienes: ${mostrarError(error)}`);
+  });
+  void reporte.cargarMonitoreos().catch((error: unknown) => {
+    vista.mostrarEstadoMonitoreo(
+      `No se pudo cargar el historial: ${mostrarError(error)}`,
+      true,
+    );
   });
 }
 

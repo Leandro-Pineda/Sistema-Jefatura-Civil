@@ -30,12 +30,35 @@ export const TIPOS_EQUIPO_TECNOLOGICO = [
 export type EstadoFisico = (typeof ESTADOS_FISICOS_BIENES)[number];
 
 export interface DatosBienBase {
+  registroId?: string;
   codigo: string;
   descripcion: string;
   ubicacion: string;
   estadoFisico: EstadoFisico;
   funcionarioAsignado: string;
   fechaRegistro?: string;
+}
+
+export interface MonitoreoBien {
+  id: string;
+  bienId: string;
+  codigo: string;
+  descripcion: string;
+  categoria: string;
+  ubicacion: string;
+  estadoFisico: EstadoFisico;
+  funcionarioAsignado: string;
+  observacion: string;
+  fecha: string;
+  revisadoPor: string;
+}
+
+export interface DatosMonitoreoBien {
+  bienId: string;
+  ubicacion: string;
+  estadoFisico: EstadoFisico;
+  funcionarioAsignado: string;
+  observacion: string;
 }
 
 export interface DatosMobiliario extends DatosBienBase {

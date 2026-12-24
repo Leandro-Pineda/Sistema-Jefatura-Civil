@@ -7,8 +7,15 @@ import { ReporteBienes } from "../models/control-bienes/mReporteBienes.js";
 import {
   ESTADOS_FISICOS_BIENES,
   type DatosBienBase,
+  type DatosMonitoreoBien,
+  type MonitoreoBien,
 } from "../models/control-bienes/tiposBienes.js";
-import { guardarRegistro, obtenerRegistros } from "../services/api.js";
+import {
+  guardarRegistro,
+  obtenerMonitoreosBienes,
+  obtenerRegistros,
+  registrarMonitoreoBien,
+} from "../services/api.js";
 
 function esObjeto(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -31,6 +38,44 @@ function obtenerFechaRegistro(registro: Record<string, unknown>): string {
   return valor.slice(0, 10);
 }
 
+function obtenerIdentificador(registro: Record<string, unknown>): string {
+  const identificador = registro._id;
+  if (typeof identificador !== "string") {
+    throw new Error("El registro no contiene un identificador válido.");
+  }
+  return identificador;
+}
+
+function crearMonitoreo(registro: unknown): MonitoreoBien {
+  if (!esObjeto(registro)) {
+    throw new Error("La API devolvió un monitoreo con formato inválido.");
+  }
+  const estadoSeleccionado = obtenerTexto(registro, "estadoFisico");
+  const estadoFisico = ESTADOS_FISICOS_BIENES.find(
+    (estado) => estado === estadoSeleccionado,
+  );
+  if (estadoFisico === undefined) {
+    throw new Error("La API devolvió un estado físico de monitoreo inválido.");
+  }
+  const fecha = obtenerTexto(registro, "fecha");
+  if (Number.isNaN(Date.parse(fecha))) {
+    throw new Error("La API devolvió una fecha de monitoreo inválida.");
+  }
+  return {
+    id: obtenerIdentificador(registro),
+    bienId: obtenerTexto(registro, "bienId"),
+    codigo: obtenerTexto(registro, "codigo"),
+    descripcion: obtenerTexto(registro, "descripcion"),
+    categoria: obtenerTexto(registro, "categoria"),
+    ubicacion: obtenerTexto(registro, "ubicacion"),
+    estadoFisico,
+    funcionarioAsignado: obtenerTexto(registro, "funcionarioAsignado"),
+    observacion: obtenerTexto(registro, "observacion"),
+    fecha: fecha.slice(0, 10),
+    revisadoPor: obtenerTexto(registro, "revisadoPor"),
+  };
+}
+
 function crearBien(registro: unknown): BienBase {
   if (!esObjeto(registro)) {
     throw new Error("La API devolvió un bien con formato inválido.");
@@ -45,6 +90,7 @@ function crearBien(registro: unknown): BienBase {
   }
 
   const datosBase: DatosBienBase = {
+    registroId: obtenerIdentificador(registro),
     codigo: obtenerTexto(registro, "codigo"),
     descripcion: obtenerTexto(registro, "descripcion"),
     ubicacion: obtenerTexto(registro, "ubicacion"),
@@ -108,6 +154,7 @@ function serializarBien(bien: BienBase): Record<string, unknown> {
 
 export class CReporteBienes implements IReporteBienesController {
   private cargaInicial: Promise<void> | null = null;
+  private monitoreos: MonitoreoBien[] = [];
 
   constructor(
     private readonly modelo: ReporteBienes,
@@ -116,8 +163,50 @@ export class CReporteBienes implements IReporteBienesController {
 
   public async agregarBien(bien: BienBase): Promise<void> {
     await this.cargarRegistros();
-    await guardarRegistro("bienes", serializarBien(bien));
+    const respuesta = await guardarRegistro("bienes", serializarBien(bien));
+    if (!esObjeto(respuesta) || typeof respuesta._id !== "string") {
+      throw new Error("La API no devolvió el identificador del bien guardado.");
+    }
+    bien.establecerRegistroId(respuesta._id);
     this.modelo.agregarBien(bien);
+    this.actualizarVista();
+  }
+
+  public async cargarMonitoreos(): Promise<void> {
+    await this.cargarRegistros();
+    const registros = await obtenerMonitoreosBienes();
+    this.monitoreos = registros.map(crearMonitoreo);
+    this.vista.renderizarMonitoreos(this.monitoreos);
+    this.vista.cargarBienesParaMonitoreo(
+      this.modelo.obtenerBienes(),
+      this.monitoreos,
+    );
+    this.actualizarVista();
+  }
+
+  public async registrarMonitoreo(datos: DatosMonitoreoBien): Promise<void> {
+    const bien = this.modelo
+      .obtenerBienes()
+      .find((registro) => registro.getRegistroId() === datos.bienId);
+    if (bien === undefined) {
+      throw new Error("Seleccione un bien válido para monitorear.");
+    }
+    const respuesta = await registrarMonitoreoBien(datos.bienId, {
+      ubicacion: datos.ubicacion,
+      estadoFisico: datos.estadoFisico,
+      funcionarioAsignado: datos.funcionarioAsignado,
+      observacion: datos.observacion,
+    });
+    const monitoreo = crearMonitoreo(respuesta);
+    this.monitoreos = [
+      monitoreo,
+      ...this.monitoreos.filter((anterior) => anterior.id !== monitoreo.id),
+    ];
+    this.vista.renderizarMonitoreos(this.monitoreos);
+    this.vista.cargarBienesParaMonitoreo(
+      this.modelo.obtenerBienes(),
+      this.monitoreos,
+    );
     this.actualizarVista();
   }
 
@@ -146,6 +235,10 @@ export class CReporteBienes implements IReporteBienesController {
     const resumen = this.modelo.generarResumen();
     this.vista.renderizarContadores(resumen);
     this.vista.renderizarResumenPorTipo(resumen);
-    this.vista.renderizarFilas(this.modelo.obtenerBienes());
+    this.vista.renderizarFilas(this.modelo.obtenerBienes(), this.monitoreos);
+    this.vista.cargarBienesParaMonitoreo(
+      this.modelo.obtenerBienes(),
+      this.monitoreos,
+    );
   }
 }

@@ -9,6 +9,7 @@ export class EquipoTecnologico extends BienBase {
 
   constructor(datos: DatosEquipoTecnologico) {
     super(
+      datos.registroId ?? null,
       datos.codigo,
       datos.descripcion,
       datos.ubicacion,

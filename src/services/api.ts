@@ -61,12 +61,39 @@ export async function obtenerRegistros(
 export async function guardarRegistro(
   recurso: RecursoApi,
   registro: Record<string, unknown>,
-): Promise<void> {
-  await solicitarJson(recurso, {
+): Promise<unknown> {
+  return solicitarJson(recurso, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(registro),
   });
+}
+
+export async function obtenerMonitoreosBienes(): Promise<unknown[]> {
+  const monitoreos = await solicitarJson("bienes/monitoreos");
+  if (!Array.isArray(monitoreos)) {
+    throw new Error("La respuesta de /bienes/monitoreos no es una lista.");
+  }
+  return monitoreos;
+}
+
+export async function registrarMonitoreoBien(
+  bienId: string,
+  datos: {
+    ubicacion: string;
+    estadoFisico: string;
+    funcionarioAsignado: string;
+    observacion: string;
+  },
+): Promise<unknown> {
+  return solicitarJson(
+    `bienes/${encodeURIComponent(bienId)}/monitoreos`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    },
+  );
 }
 
 export async function obtenerEmpleadosAdministracion(): Promise<unknown[]> {

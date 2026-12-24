@@ -7,6 +7,7 @@ export class Mobiliario extends BienBase {
 
   constructor(datos: DatosMobiliario) {
     super(
+      datos.registroId ?? null,
       datos.codigo,
       datos.descripcion,
       datos.ubicacion,

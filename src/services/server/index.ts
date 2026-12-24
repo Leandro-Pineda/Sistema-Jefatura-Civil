@@ -17,6 +17,7 @@ import {
   CierreGestionModel,
   EmpleadoModel,
   InventarioEstampillasModel,
+  MonitoreoBienModel,
   ROLES_USUARIO,
   UsuarioModel,
   VentaEstampillaModel,
@@ -500,6 +501,116 @@ app.post(
 
     try {
       res.status(201).json(await BienModel.create(req.body));
+    } catch (error: unknown) {
+      manejarError(res, error);
+    }
+  },
+);
+
+app.get(
+  "/api/bienes/monitoreos",
+  exigirRoles("JEFA_CIVIL", "OPERADOR_BIENES"),
+  async (_req: Request, res: Response) => {
+    try {
+      res.json(
+        await MonitoreoBienModel.find()
+          .sort({ fecha: -1, createdAt: -1 })
+          .lean(),
+      );
+    } catch (error: unknown) {
+      manejarError(res, error);
+    }
+  },
+);
+
+app.post(
+  "/api/bienes/:bienId/monitoreos",
+  exigirRoles("JEFA_CIVIL", "OPERADOR_BIENES"),
+  async (req: Request, res: Response) => {
+    const bienId = req.params.bienId;
+    if (!mongoose.Types.ObjectId.isValid(bienId)) {
+      res.status(400).json({ error: "El identificador del bien no es válido." });
+      return;
+    }
+    if (!esRegistroValido(req.body)) {
+      res.status(400).json({ error: "Los datos del monitoreo no son válidos." });
+      return;
+    }
+
+    const ubicacion =
+      typeof req.body.ubicacion === "string" ? req.body.ubicacion.trim() : "";
+    const funcionarioAsignado =
+      typeof req.body.funcionarioAsignado === "string"
+        ? req.body.funcionarioAsignado.trim()
+        : "";
+    const observacion =
+      typeof req.body.observacion === "string" ? req.body.observacion.trim() : "";
+    const estadoFisico = req.body.estadoFisico;
+    if (
+      ubicacion.length === 0 ||
+      ubicacion.length > 180 ||
+      funcionarioAsignado.length === 0 ||
+      funcionarioAsignado.length > 160 ||
+      observacion.length > 1000 ||
+      !["Bueno", "Regular", "Malo"].includes(String(estadoFisico))
+    ) {
+      res.status(400).json({
+        error: "Complete una ubicación, funcionario y estado físico válidos.",
+      });
+      return;
+    }
+
+    try {
+      const bien = await BienModel.findOne({
+        _id: bienId,
+        cerrado: { $ne: true },
+      }).lean();
+      if (bien === null) {
+        res.status(404).json({ error: "No se encontró el bien activo." });
+        return;
+      }
+      const usuario = res.locals.usuarioAutenticado;
+      if (usuario === undefined) {
+        res.status(401).json({ error: "Se requiere una sesión válida." });
+        return;
+      }
+
+      const monitoreo = await MonitoreoBienModel.create({
+        bienId,
+        codigo: typeof bien.codigo === "string" ? bien.codigo : "",
+        descripcion:
+          typeof bien.descripcion === "string" ? bien.descripcion : "",
+        categoria: bien.tipoBien === "mobiliario" ? "Mobiliario" : "Tecnológico",
+        ubicacion,
+        estadoFisico,
+        funcionarioAsignado,
+        observacion,
+        fecha: obtenerFechaActual(),
+        revisadoPor: usuario.nombreCompleto,
+      });
+
+      try {
+        const actualizacion = await BienModel.updateOne(
+          { _id: bienId, cerrado: { $ne: true } },
+          { $set: { ubicacion, estadoFisico, funcionarioAsignado } },
+        );
+        if (actualizacion.matchedCount !== 1) {
+          throw new Error("El bien dejó de estar disponible durante el monitoreo.");
+        }
+      } catch (error: unknown) {
+        try {
+          await MonitoreoBienModel.deleteOne({ _id: monitoreo._id });
+        } catch (errorRollback: unknown) {
+          const mensaje =
+            errorRollback instanceof Error
+              ? errorRollback.message
+              : String(errorRollback);
+          console.error(`No se pudo revertir el monitoreo incompleto: ${mensaje}`);
+        }
+        throw error;
+      }
+
+      res.status(201).json(monitoreo);
     } catch (error: unknown) {
       manejarError(res, error);
     }

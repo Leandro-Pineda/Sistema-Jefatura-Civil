@@ -2,6 +2,7 @@ import type { EstadoFisico, TipoBien } from "./tiposBienes.js";
 
 export abstract class BienBase {
   protected constructor(
+    private registroId: string | null,
     private readonly codigo: string,
     private readonly descripcion: string,
     private readonly ubicacion: string,
@@ -9,6 +10,14 @@ export abstract class BienBase {
     private readonly funcionarioAsignado: string,
     private readonly fechaRegistro: string,
   ) {}
+
+  public getRegistroId(): string | null {
+    return this.registroId;
+  }
+
+  public establecerRegistroId(registroId: string): void {
+    this.registroId = registroId;
+  }
 
   public getCodigo(): string {
     return this.codigo;

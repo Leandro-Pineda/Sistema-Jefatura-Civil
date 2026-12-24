@@ -50,6 +50,16 @@
                 >
                   Reporte detallado
                 </button>
+                <button
+                  id="boton-pestana-monitoreo-bienes"
+                  type="button"
+                  role="tab"
+                  aria-controls="seccion-monitoreo-bienes"
+                  aria-selected="false"
+                  class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Monitoreo
+                </button>
               </nav>
             </div>
             <time class="fecha-actual text-sm font-medium text-slate-700"></time>
@@ -164,10 +174,91 @@
                       <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Ubicación</th>
                       <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Estado físico</th>
                       <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Funcionario asignado</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase text-slate-500">Último monitoreo</th>
                     </tr>
                   </thead>
                   <tbody id="tabla-bienes-body">
-                    <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-slate-500">No hay bienes registrados.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-8 text-center text-sm text-slate-500">No hay bienes registrados.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section
+            id="seccion-monitoreo-bienes"
+            class="hidden space-y-5"
+            role="tabpanel"
+            aria-labelledby="boton-pestana-monitoreo-bienes"
+            hidden
+          >
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Registrar monitoreo</h2>
+                <p class="mt-1 text-sm text-slate-500">Registra una revisión cuando sea necesario. La fecha y el responsable se guardan automáticamente.</p>
+              </div>
+              <form id="form-monitoreo-bien" class="mt-5 space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <label class="text-sm font-medium text-slate-700">
+                    Bien
+                    <select id="bien-monitoreo" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                      <option value="">Seleccione un bien</option>
+                    </select>
+                  </label>
+                  <label class="text-sm font-medium text-slate-700">
+                    Ubicación verificada
+                    <input id="ubicacion-monitoreo-bien" maxlength="180" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                  </label>
+                  <label class="text-sm font-medium text-slate-700">
+                    Estado físico
+                    <select id="estado-monitoreo-bien" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                      <option value="">Seleccione</option>
+                      <option value="Bueno">Bueno</option>
+                      <option value="Regular">Regular</option>
+                      <option value="Malo">Malo</option>
+                    </select>
+                  </label>
+                  <label class="text-sm font-medium text-slate-700">
+                    Funcionario asignado
+                    <input id="funcionario-monitoreo-bien" maxlength="160" required class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                  </label>
+                  <label class="text-sm font-medium text-slate-700 sm:col-span-2">
+                    Observación
+                    <textarea id="observacion-monitoreo-bien" rows="2" maxlength="1000" class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2"></textarea>
+                  </label>
+                </div>
+                <div id="mensaje-monitoreo-bien" class="hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+                <div class="flex justify-end">
+                  <button type="submit" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Guardar monitoreo</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div class="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div>
+                  <h2 class="font-semibold text-slate-900">Historial de monitoreos</h2>
+                  <p class="mt-1 text-sm text-slate-500">Cada registro conserva los datos observados en esa revisión.</p>
+                </div>
+                <button id="btn-descargar-monitoreos" type="button" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Descargar Excel</button>
+              </div>
+              <div class="data-table-scroll overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Fecha</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Código</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Descripción</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Categoría</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Ubicación</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Estado físico</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Funcionario asignado</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Observación</th>
+                      <th class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Revisado por</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-monitoreos-bienes-body" class="divide-y divide-slate-100">
+                    <tr><td colspan="9" class="px-4 py-8 text-center text-sm text-slate-500">Cargando historial de monitoreos...</td></tr>
                   </tbody>
                 </table>
               </div>

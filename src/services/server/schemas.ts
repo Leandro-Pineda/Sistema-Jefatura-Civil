@@ -82,6 +82,26 @@ const bienSchema = new Schema<RegistroFlexible>(
   { collection: "bienes", strict: false, timestamps: true },
 );
 
+const monitoreoBienSchema = new Schema<RegistroFlexible>(
+  {
+    bienId: { type: String, required: true, index: true },
+    codigo: { type: String, required: true },
+    descripcion: { type: String, required: true },
+    categoria: { type: String, required: true },
+    ubicacion: { type: String, required: true },
+    estadoFisico: {
+      type: String,
+      enum: ["Bueno", "Regular", "Malo"],
+      required: true,
+    },
+    funcionarioAsignado: { type: String, required: true },
+    observacion: { type: String, default: "" },
+    fecha: { type: String, required: true, index: true },
+    revisadoPor: { type: String, required: true },
+  },
+  { collection: "monitoreos_bienes", timestamps: true },
+);
+
 const inventarioEstampillasSchema = new Schema<RegistroFlexible>(
   {
     _id: { type: String, required: true },
@@ -167,6 +187,10 @@ export const AtencionModel =
 
 export const BienModel =
   mongoose.models.Bien ?? mongoose.model<RegistroFlexible>("Bien", bienSchema);
+
+export const MonitoreoBienModel =
+  mongoose.models.MonitoreoBien ??
+  mongoose.model<RegistroFlexible>("MonitoreoBien", monitoreoBienSchema);
 
 export const InventarioEstampillasModel =
   mongoose.models.InventarioEstampillas ??
