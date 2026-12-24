@@ -36,6 +36,54 @@ body {
 @media (max-width: 767px) {
   body {
     padding-top: 4rem;
+    overflow-x: hidden;
+  }
+
+  main {
+    min-width: 0;
+    padding: 1.25rem 1rem !important;
+  }
+
+  nav[role="tablist"] {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  nav[role="tablist"] > button {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+  }
+
+  main button:not([hidden]) {
+    min-height: 2.75rem;
+  }
+
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  main select,
+  main textarea {
+    max-width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  main select {
+    min-height: 2.75rem;
+  }
+
+  main .overflow-x-auto {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  main table {
+    font-size: 0.8125rem;
   }
 }
 

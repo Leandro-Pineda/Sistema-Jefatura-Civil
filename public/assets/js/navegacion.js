@@ -88,21 +88,30 @@ const enlaces = paginasPermitidas
   .join("");
 
 contenedorMenu.innerHTML = `
-  <div class="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-slate-700 bg-slate-900 px-4 text-slate-100 shadow-md md:hidden">
-    <a href="${paginaInicio}" class="flex items-center gap-3">
+  <div class="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-slate-700 bg-slate-900 px-3 text-slate-100 shadow-md md:hidden">
+    <a href="${paginaInicio}" class="flex min-w-0 items-center gap-2">
       <span class="rounded-lg bg-blue-700 p-2 text-white" aria-hidden="true">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6" />
         </svg>
       </span>
-      <span class="text-sm font-semibold">Jefatura Civil</span>
+      <span class="truncate text-sm font-semibold">Jefatura Civil</span>
     </a>
-    <button id="boton-menu-movil" type="button" class="rounded-lg p-2 text-slate-100 transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false">
-      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
-    </button>
+    <div class="flex shrink-0 items-center gap-1">
+      <button id="boton-cerrar-sesion-movil" type="button" class="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-slate-200 transition hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-400" aria-label="Cerrar sesión">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h5a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-5" />
+        </svg>
+        <span>Salir</span>
+      </button>
+      <button id="boton-menu-movil" type="button" class="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-slate-100 transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400" aria-label="Abrir menú de módulos" aria-controls="menu-lateral" aria-expanded="false">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="text-sm font-medium">Menú</span>
+      </button>
+    </div>
   </div>
   <button id="fondo-menu-movil" type="button" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-[2px] transition-opacity md:hidden" aria-label="Cerrar menú"></button>
   <aside id="menu-lateral" class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col bg-slate-900 text-slate-100 shadow-2xl transition-transform duration-300 ease-out md:sticky md:top-0 md:z-auto md:min-h-screen md:translate-x-0 md:shadow-none" aria-label="Menú principal">

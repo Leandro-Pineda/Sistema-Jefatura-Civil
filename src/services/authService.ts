@@ -210,6 +210,11 @@ export class AuthService {
       throw new Error("No se encontró el botón de cierre de sesión del menú.");
     }
     salir.addEventListener("click", () => this.cerrarSesion());
+    const salirMovil = document.getElementById("boton-cerrar-sesion-movil");
+    if (!(salirMovil instanceof HTMLButtonElement)) {
+      throw new Error("No se encontró el botón móvil de cierre de sesión.");
+    }
+    salirMovil.addEventListener("click", () => this.cerrarSesion());
     contenedor.append(nombre, rol);
     barra.append(contenedor);
   }
