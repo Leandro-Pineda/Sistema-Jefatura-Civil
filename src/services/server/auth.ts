@@ -42,6 +42,11 @@ function obtenerSecretoSesion(): Buffer {
     }
     secretoSesion = Buffer.from(configurado);
   } else {
+    if (process.env.VERCEL === "1") {
+      throw new Error(
+        "AUTH_SECRET debe configurarse en las variables de entorno de Vercel para mantener las sesiones.",
+      );
+    }
     secretoSesion = randomBytes(32);
     console.warn(
       "AUTH_SECRET no está configurado; las sesiones finalizarán al reiniciar el servidor.",
