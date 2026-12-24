@@ -24,6 +24,7 @@ import {
   type RolUsuario,
   type RegistroFlexible,
 } from "./schemas.js";
+import { consultarTasaBcv } from "./tasaBcv.js";
 
 const app = express();
 
@@ -618,6 +619,18 @@ app.post(
 );
 
 app.get(
+  "/api/estampillas/tasa-bcv",
+  exigirRoles("JEFA_CIVIL", "OPERADOR_ESTAMPILLAS"),
+  async (_req: Request, res: Response) => {
+    try {
+      res.json(await consultarTasaBcv());
+    } catch (error: unknown) {
+      manejarError(res, error);
+    }
+  },
+);
+
+app.get(
   "/api/estampillas",
   exigirRoles("JEFA_CIVIL", "OPERADOR_ESTAMPILLAS"),
   async (req: Request, res: Response) => {
@@ -731,44 +744,59 @@ app.post(
       return;
     }
 
-    const session = await mongoose.startSession();
     try {
-      let ventaRegistrada: RegistroFlexible | undefined;
-      await session.withTransaction(async () => {
-        const resultado = await InventarioEstampillasModel.updateOne(
-          {
-            _id: "existencias",
-            [tipoEstampilla]: { $gte: cantidad },
-          },
-          { $inc: { [tipoEstampilla]: -cantidad } },
-          { session },
-        );
-        if (resultado.matchedCount === 0) {
-          throw new ErrorSolicitud(
-            "No hay existencias suficientes para completar esta venta.",
-            409,
-          );
-        }
+      const tasaBcv = await consultarTasaBcv();
+      const totalBolivares =
+        Math.round((total * tasaBcv.tasa + Number.EPSILON) * 100) / 100;
+      if (!Number.isFinite(totalBolivares) || totalBolivares <= 0) {
+        res.status(400).json({
+          error: "El total convertido a bolívares no es válido.",
+        });
+        return;
+      }
 
-        const [venta] = await VentaEstampillaModel.create(
-          [
+      const session = await mongoose.startSession();
+      let ventaRegistrada: RegistroFlexible | undefined;
+      try {
+        await session.withTransaction(async () => {
+          const resultado = await InventarioEstampillasModel.updateOne(
             {
-              tipoEstampilla,
-              cantidad,
-              precioUnitario,
-              total,
-              cliente: clienteValidado,
+              _id: "existencias",
+              [tipoEstampilla]: { $gte: cantidad },
             },
-          ],
-          { session },
-        );
-        ventaRegistrada = venta.toObject();
-      });
+            { $inc: { [tipoEstampilla]: -cantidad } },
+            { session },
+          );
+          if (resultado.matchedCount === 0) {
+            throw new ErrorSolicitud(
+              "No hay existencias suficientes para completar esta venta.",
+              409,
+            );
+          }
+
+          const [venta] = await VentaEstampillaModel.create(
+            [
+              {
+                tipoEstampilla,
+                cantidad,
+                precioUnitario,
+                total,
+                tasaBcv: tasaBcv.tasa,
+                totalBolivares,
+                fechaTasaBcv: tasaBcv.fechaActualizacion,
+                cliente: clienteValidado,
+              },
+            ],
+            { session },
+          );
+          ventaRegistrada = venta.toObject();
+        });
+      } finally {
+        await session.endSession();
+      }
       res.status(201).json(ventaRegistrada);
     } catch (error: unknown) {
       manejarError(res, error);
-    } finally {
-      await session.endSession();
     }
   },
 );

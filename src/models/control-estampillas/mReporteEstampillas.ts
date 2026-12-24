@@ -38,6 +38,7 @@ export class ReporteEstampillas {
     let vendidasTipo1 = 0;
     let vendidasTipo2 = 0;
     let totalIngresos = 0;
+    let totalIngresosBolivares = 0;
 
     for (const venta of this.ventas) {
       if (venta.tipoEstampilla === "tipo1") {
@@ -46,11 +47,13 @@ export class ReporteEstampillas {
         vendidasTipo2 += venta.cantidad;
       }
       totalIngresos += venta.total;
+      totalIngresosBolivares += venta.totalBolivares ?? 0;
     }
 
     return {
       totalVendidas: vendidasTipo1 + vendidasTipo2,
       totalIngresos: Number(totalIngresos.toFixed(2)),
+      totalIngresosBolivares: Number(totalIngresosBolivares.toFixed(2)),
       vendidasTipo1,
       vendidasTipo2,
     };

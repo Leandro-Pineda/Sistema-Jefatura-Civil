@@ -2,10 +2,13 @@ import type { IReporteEstampillasView } from "../interfaces/iReporteEstampillas.
 import { ReporteEstampillas } from "../models/control-estampillas/mReporteEstampillas.js";
 import type {
   ExistenciasEstampillas,
+  NuevaVentaEstampilla,
+  TasaBcv,
   VentaEstampilla,
 } from "../models/control-estampillas/tiposEstampillas.js";
 import {
   obtenerEstadoEstampillas,
+  obtenerTasaBcv,
   registrarExistenciasEstampillas,
   registrarVentaEstampilla,
 } from "../services/api.js";
@@ -29,6 +32,25 @@ function obtenerTexto(
   return valor;
 }
 
+function contieneConversionValida(
+  registro: Record<string, unknown>,
+): registro is Record<string, unknown> & {
+  tasaBcv: number;
+  totalBolivares: number;
+  fechaTasaBcv: string;
+} {
+  return (
+    typeof registro.tasaBcv === "number" &&
+    Number.isFinite(registro.tasaBcv) &&
+    registro.tasaBcv > 0 &&
+    typeof registro.totalBolivares === "number" &&
+    Number.isFinite(registro.totalBolivares) &&
+    registro.totalBolivares >= 0 &&
+    typeof registro.fechaTasaBcv === "string" &&
+    !Number.isNaN(Date.parse(registro.fechaTasaBcv))
+  );
+}
+
 function crearVenta(registro: unknown): VentaEstampilla {
   if (!esObjeto(registro) || !esObjeto(registro.cliente)) {
     throw new Error("La API devolvió una venta de estampilla inválida.");
@@ -48,6 +70,26 @@ function crearVenta(registro: unknown): VentaEstampilla {
   ) {
     throw new Error("La API devolvió cantidades o montos inválidos.");
   }
+  const contieneConversion =
+    registro.tasaBcv !== undefined ||
+    registro.totalBolivares !== undefined ||
+    registro.fechaTasaBcv !== undefined;
+  let conversion: Pick<
+    VentaEstampilla,
+    "tasaBcv" | "totalBolivares" | "fechaTasaBcv"
+  > = {};
+  if (contieneConversion) {
+    if (!contieneConversionValida(registro)) {
+      throw new Error(
+        "La API devolvió una conversión BCV incompleta o inválida.",
+      );
+    }
+    conversion = {
+      tasaBcv: registro.tasaBcv,
+      totalBolivares: registro.totalBolivares,
+      fechaTasaBcv: registro.fechaTasaBcv,
+    };
+  }
 
   return {
     id:
@@ -58,6 +100,7 @@ function crearVenta(registro: unknown): VentaEstampilla {
     cantidad: registro.cantidad,
     precioUnitario: registro.precioUnitario,
     total: registro.total,
+    ...conversion,
     cliente: {
       cedula: obtenerTexto(registro.cliente, "cedula"),
       nombre: obtenerTexto(registro.cliente, "nombre"),
@@ -81,6 +124,7 @@ function crearExistencias(registro: unknown): ExistenciasEstampillas {
 
 export class CReporteEstampillas {
   private cargaInicial: Promise<void> | null = null;
+  private tasaBcvActual: TasaBcv | null = null;
 
   constructor(
     private readonly modelo: ReporteEstampillas,
@@ -93,6 +137,11 @@ export class CReporteEstampillas {
       this.agregarExistencias(existencias),
     );
     this.vista.enlazarRegistroVenta((venta) => this.agregarVenta(venta));
+    this.vista.enlazarActualizacionTasa(() => this.actualizarTasaBcv());
+    void this.actualizarTasaBcv().catch((error: unknown) => {
+      const mensaje = error instanceof Error ? error.message : String(error);
+      this.vista.renderizarTasaBcv(null, mensaje);
+    });
   }
 
   public cargarRegistros(): Promise<void> {
@@ -131,12 +180,34 @@ export class CReporteEstampillas {
   }
 
   private async agregarVenta(
-    venta: Omit<VentaEstampilla, "id" | "total" | "fecha">,
+    venta: NuevaVentaEstampilla,
   ): Promise<void> {
     await this.cargarRegistros();
     const registrada = crearVenta(await registrarVentaEstampilla(venta));
     this.modelo.agregarVenta(registrada);
+    if (
+      registrada.tasaBcv !== undefined &&
+      registrada.fechaTasaBcv !== undefined
+    ) {
+      this.tasaBcvActual = {
+        tasa: registrada.tasaBcv,
+        fechaActualizacion: registrada.fechaTasaBcv,
+      };
+      this.vista.renderizarTasaBcv(this.tasaBcvActual);
+    }
     this.actualizarVista();
+  }
+
+  private async actualizarTasaBcv(): Promise<void> {
+    try {
+      this.tasaBcvActual = await obtenerTasaBcv();
+      this.vista.renderizarTasaBcv(this.tasaBcvActual);
+    } catch (error: unknown) {
+      this.tasaBcvActual = null;
+      const mensaje = error instanceof Error ? error.message : String(error);
+      this.vista.renderizarTasaBcv(null, mensaje);
+      throw error;
+    }
   }
 
   private actualizarVista(): void {

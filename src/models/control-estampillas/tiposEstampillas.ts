@@ -23,13 +23,27 @@ export interface VentaEstampilla {
   cantidad: number;
   precioUnitario: number;
   total: number;
+  tasaBcv?: number;
+  totalBolivares?: number;
+  fechaTasaBcv?: string;
   cliente: DatosClienteEstampilla;
   fecha: string;
+}
+
+export type NuevaVentaEstampilla = Omit<
+  VentaEstampilla,
+  "id" | "total" | "tasaBcv" | "totalBolivares" | "fechaTasaBcv" | "fecha"
+>;
+
+export interface TasaBcv {
+  tasa: number;
+  fechaActualizacion: string;
 }
 
 export interface ResumenEstampillas {
   totalVendidas: number;
   totalIngresos: number;
+  totalIngresosBolivares: number;
   vendidasTipo1: number;
   vendidasTipo2: number;
 }

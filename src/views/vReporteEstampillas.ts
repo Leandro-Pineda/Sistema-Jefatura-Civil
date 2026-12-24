@@ -1,7 +1,9 @@
 import type { IReporteEstampillasView } from "../interfaces/iReporteEstampillas.js";
 import type {
   ExistenciasEstampillas,
+  NuevaVentaEstampilla,
   ResumenEstampillas,
+  TasaBcv,
   VentaEstampilla,
 } from "../models/control-estampillas/tiposEstampillas.js";
 import { TIPOS_ESTAMPILLA } from "../models/control-estampillas/tiposEstampillas.js";
@@ -14,8 +16,13 @@ const FORMATO_MONEDA = new Intl.NumberFormat("es-VE", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const FORMATO_TASA = new Intl.NumberFormat("es-VE", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
 
 export class VReporteEstampillas implements IReporteEstampillasView {
+  private tasaBcv: TasaBcv | null = null;
   private readonly reporteExcel = new ReporteModuloExcel({
     nombreModulo: "Control de Estampillas",
     prefijo: "estampillas",
@@ -26,8 +33,11 @@ export class VReporteEstampillas implements IReporteEstampillasView {
       { clave: "fecha", titulo: "Fecha" },
       { clave: "tipo", titulo: "Tipo" },
       { clave: "cantidad", titulo: "Cantidad" },
-      { clave: "precio", titulo: "Precio unitario" },
-      { clave: "total", titulo: "Total" },
+      { clave: "precioUsd", titulo: "Precio unitario (USD)" },
+      { clave: "totalUsd", titulo: "Total (USD)" },
+      { clave: "tasaBcv", titulo: "Tasa BCV aplicada" },
+      { clave: "totalBolivares", titulo: "Total (Bs)" },
+      { clave: "fechaTasa", titulo: "Actualización de la tasa" },
       { clave: "cedula", titulo: "Cédula" },
       { clave: "cliente", titulo: "Cliente" },
       { clave: "telefono", titulo: "Teléfono" },
@@ -38,6 +48,7 @@ export class VReporteEstampillas implements IReporteEstampillasView {
   constructor() {
     this.enlazarPestanas();
     this.enlazarFormularios();
+    this.enlazarEventosPrecio();
   }
 
   public renderizarExistencias(existencias: ExistenciasEstampillas): void {
@@ -57,7 +68,9 @@ export class VReporteEstampillas implements IReporteEstampillasView {
       resumen.totalVendidas,
     );
     this.exigirElemento("total-ingresos-estampillas").textContent =
-      FORMATO_MONEDA.format(resumen.totalIngresos);
+      this.formatearUsd(resumen.totalIngresos);
+    this.exigirElemento("total-ingresos-estampillas-bs").textContent =
+      this.formatearBolivares(resumen.totalIngresosBolivares);
     this.exigirElemento("vendidas-tipo1").textContent = String(
       resumen.vendidasTipo1,
     );
@@ -74,10 +87,14 @@ export class VReporteEstampillas implements IReporteEstampillasView {
         this.formatearFecha(venta.fecha),
         TIPOS_ESTAMPILLA[venta.tipoEstampilla],
         String(venta.cantidad),
-        FORMATO_MONEDA.format(venta.total),
+        this.formatearUsd(venta.total),
+        venta.totalBolivares === undefined
+          ? "—"
+          : this.formatearBolivares(venta.totalBolivares),
+        venta.tasaBcv === undefined ? "—" : this.formatearTasa(venta.tasaBcv),
         `${venta.cliente.nombre} (${venta.cliente.cedula})`,
       ],
-      5,
+      7,
       "Aún no se han registrado ventas.",
     );
     this.renderizarTabla(
@@ -87,14 +104,21 @@ export class VReporteEstampillas implements IReporteEstampillasView {
         this.formatearFecha(venta.fecha),
         TIPOS_ESTAMPILLA[venta.tipoEstampilla],
         String(venta.cantidad),
-        FORMATO_MONEDA.format(venta.precioUnitario),
-        FORMATO_MONEDA.format(venta.total),
+        this.formatearUsd(venta.precioUnitario),
+        this.formatearUsd(venta.total),
+        venta.tasaBcv === undefined ? "—" : this.formatearTasa(venta.tasaBcv),
+        venta.totalBolivares === undefined
+          ? "—"
+          : this.formatearBolivares(venta.totalBolivares),
+        venta.fechaTasaBcv === undefined
+          ? "—"
+          : this.formatearFecha(venta.fechaTasaBcv),
         venta.cliente.cedula,
         venta.cliente.nombre,
         venta.cliente.telefono,
         venta.cliente.direccion,
       ],
-      9,
+      12,
       "Aún no hay ventas para mostrar en el reporte.",
     );
     this.reporteExcel.establecerFilas(
@@ -104,8 +128,18 @@ export class VReporteEstampillas implements IReporteEstampillasView {
           fecha: this.formatearFecha(venta.fecha),
           tipo: TIPOS_ESTAMPILLA[venta.tipoEstampilla],
           cantidad: venta.cantidad,
-          precio: FORMATO_MONEDA.format(venta.precioUnitario),
-          total: FORMATO_MONEDA.format(venta.total),
+          precioUsd: this.formatearUsd(venta.precioUnitario),
+          totalUsd: this.formatearUsd(venta.total),
+          tasaBcv:
+            venta.tasaBcv === undefined ? "—" : this.formatearTasa(venta.tasaBcv),
+          totalBolivares:
+            venta.totalBolivares === undefined
+              ? "—"
+              : this.formatearBolivares(venta.totalBolivares),
+          fechaTasa:
+            venta.fechaTasaBcv === undefined
+              ? "—"
+              : this.formatearFecha(venta.fechaTasaBcv),
           cedula: venta.cliente.cedula,
           cliente: venta.cliente.nombre,
           telefono: venta.cliente.telefono,
@@ -118,6 +152,51 @@ export class VReporteEstampillas implements IReporteEstampillasView {
         };
       }),
     );
+  }
+
+  public renderizarTasaBcv(tasa: TasaBcv | null, error?: string): void {
+    this.tasaBcv = tasa;
+    this.exigirElemento("tasa-bcv-actual").textContent =
+      tasa === null
+        ? "No disponible"
+        : `Bs. ${this.formatearTasa(tasa.tasa)} por USD`;
+    this.exigirElemento("fecha-tasa-bcv").textContent =
+      tasa === null
+        ? ""
+        : `Última actualización BCV: ${this.formatearFecha(tasa.fechaActualizacion)}`;
+    const estado = this.exigirElemento("estado-tasa-bcv");
+    estado.textContent =
+      error === undefined
+        ? tasa === null
+          ? "La tasa BCV no está disponible."
+          : "Tasa oficial consultada a través de DolarAPI."
+        : `No se pudo actualizar la tasa: ${error}`;
+    estado.classList.toggle(
+      "text-rose-700",
+      error !== undefined || tasa === null,
+    );
+    estado.classList.toggle(
+      "text-slate-500",
+      error === undefined && tasa !== null,
+    );
+    this.actualizarEstimadoBolivares();
+  }
+
+  public enlazarActualizacionTasa(handler: () => Promise<void>): void {
+    const boton = this.exigirBoton("btn-actualizar-tasa-bcv");
+    boton.addEventListener("click", () => {
+      boton.disabled = true;
+      boton.textContent = "Actualizando...";
+      void handler()
+        .catch((error: unknown) => {
+          const mensaje = error instanceof Error ? error.message : String(error);
+          this.renderizarTasaBcv(null, mensaje);
+        })
+        .finally(() => {
+          boton.disabled = false;
+          boton.textContent = "Actualizar tasa";
+        });
+    });
   }
 
   public mostrarPestana(pestana: PestanaEstampillas): void {
@@ -179,9 +258,7 @@ export class VReporteEstampillas implements IReporteEstampillasView {
   }
 
   public enlazarRegistroVenta(
-    handler: (
-      venta: Omit<VentaEstampilla, "id" | "total" | "fecha">,
-    ) => Promise<void>,
+    handler: (venta: NuevaVentaEstampilla) => Promise<void>,
   ): void {
     const formulario = this.exigirFormulario("form-venta-estampilla");
     formulario.addEventListener("submit", (event) => {
@@ -216,18 +293,95 @@ export class VReporteEstampillas implements IReporteEstampillasView {
           direccion: this.obtenerTexto(datos, "direccion"),
         };
 
+        const botonGuardar = formulario.querySelector<HTMLButtonElement>(
+          'button[type="submit"]',
+        );
+        if (botonGuardar === null) {
+          throw new Error("No se encontró el botón para guardar la venta.");
+        }
+        if (botonGuardar.disabled) return;
+        const textoBoton = botonGuardar.textContent;
+        botonGuardar.disabled = true;
+        botonGuardar.textContent = "Guardando...";
         void handler({ tipoEstampilla: tipo, cantidad, precioUnitario, cliente })
           .then(() => {
             formulario.reset();
+            this.actualizarEstimadoBolivares();
             this.actualizarVisibilidadFormulario("venta", false);
           })
           .catch((error: unknown) =>
             this.mostrarError("No se pudo registrar la venta", error),
-          );
+          )
+          .finally(() => {
+            botonGuardar.disabled = false;
+            botonGuardar.textContent = textoBoton;
+          });
       } catch (error: unknown) {
         this.mostrarError("Revise los datos ingresados", error);
       }
     });
+  }
+
+  private enlazarEventosPrecio(): void {
+    const formulario = this.exigirFormulario("form-venta-estampilla");
+    const cantidad = formulario.querySelector<HTMLInputElement>(
+      'input[name="cantidad"]',
+    );
+    const precio = formulario.querySelector<HTMLInputElement>(
+      'input[name="precioUnitario"]',
+    );
+    if (cantidad === null || precio === null) {
+      throw new Error("No se encontraron los campos de cantidad y precio.");
+    }
+    cantidad.addEventListener("input", () => this.actualizarEstimadoBolivares());
+    precio.addEventListener("input", () => this.actualizarEstimadoBolivares());
+  }
+
+  private actualizarEstimadoBolivares(): void {
+    const total = this.exigirElemento("total-bs-estimado");
+    if (this.tasaBcv === null) {
+      total.textContent = "Tasa no disponible";
+      return;
+    }
+    const formulario = this.exigirFormulario("form-venta-estampilla");
+    const cantidad = formulario.querySelector<HTMLInputElement>(
+      'input[name="cantidad"]',
+    );
+    const precio = formulario.querySelector<HTMLInputElement>(
+      'input[name="precioUnitario"]',
+    );
+    if (cantidad === null || precio === null) {
+      throw new Error("No se encontraron los campos de cantidad y precio.");
+    }
+    const cantidadNumero = Number(cantidad.value);
+    const precioNumero = Number(precio.value);
+    if (
+      !Number.isSafeInteger(cantidadNumero) ||
+      cantidadNumero <= 0 ||
+      !Number.isFinite(precioNumero) ||
+      precioNumero <= 0
+    ) {
+      total.textContent = "Ingrese cantidad y precio para ver el estimado.";
+      return;
+    }
+    const totalUsd = Math.round(cantidadNumero * precioNumero * 100) / 100;
+    const totalBs =
+      Math.round(
+        (totalUsd * this.tasaBcv.tasa + Number.EPSILON) * 100,
+      ) / 100;
+    total.textContent = this.formatearBolivares(totalBs);
+  }
+
+  private formatearUsd(valor: number): string {
+    return `US$ ${FORMATO_MONEDA.format(valor)}`;
+  }
+
+  private formatearBolivares(valor: number): string {
+    return `Bs. ${FORMATO_MONEDA.format(valor)}`;
+  }
+
+  private formatearTasa(valor: number): string {
+    return FORMATO_TASA.format(valor);
   }
 
   private enlazarPestanas(): void {
@@ -284,6 +438,7 @@ export class VReporteEstampillas implements IReporteEstampillasView {
         ? "form-existencias-estampilla"
         : "form-venta-estampilla";
     this.exigirFormulario(id).reset();
+    if (formulario === "venta") this.actualizarEstimadoBolivares();
     this.actualizarVisibilidadFormulario(formulario, false);
   }
 

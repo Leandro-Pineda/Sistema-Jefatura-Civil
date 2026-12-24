@@ -121,6 +121,9 @@ const ventaEstampillaSchema = new Schema<RegistroFlexible>(
     cantidad: { type: Number, required: true, min: 1 },
     precioUnitario: { type: Number, required: true, min: 0.01 },
     total: { type: Number, required: true, min: 0.01 },
+    tasaBcv: { type: Number, min: 0.01 },
+    totalBolivares: { type: Number, min: 0 },
+    fechaTasaBcv: String,
     cerrado: { type: Boolean, default: false },
     cliente: {
       cedula: { type: String, required: true },

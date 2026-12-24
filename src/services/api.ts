@@ -1,5 +1,7 @@
 import type {
   ExistenciasEstampillas,
+  NuevaVentaEstampilla,
+  TasaBcv,
   VentaEstampilla,
 } from "../models/control-estampillas/tiposEstampillas.js";
 import type {
@@ -190,6 +192,27 @@ export async function obtenerEstadoEstampillas(): Promise<unknown> {
   return solicitarJson("estampillas");
 }
 
+export async function obtenerTasaBcv(): Promise<TasaBcv> {
+  const respuesta = await solicitarJson("estampillas/tasa-bcv");
+  if (
+    typeof respuesta !== "object" ||
+    respuesta === null ||
+    !("tasa" in respuesta) ||
+    typeof respuesta.tasa !== "number" ||
+    !Number.isFinite(respuesta.tasa) ||
+    respuesta.tasa <= 0 ||
+    !("fechaActualizacion" in respuesta) ||
+    typeof respuesta.fechaActualizacion !== "string" ||
+    Number.isNaN(Date.parse(respuesta.fechaActualizacion))
+  ) {
+    throw new Error("La API devolvió una tasa BCV inválida.");
+  }
+  return {
+    tasa: respuesta.tasa,
+    fechaActualizacion: respuesta.fechaActualizacion,
+  };
+}
+
 export async function registrarExistenciasEstampillas(
   existencias: ExistenciasEstampillas,
 ): Promise<unknown> {
@@ -201,7 +224,7 @@ export async function registrarExistenciasEstampillas(
 }
 
 export async function registrarVentaEstampilla(
-  venta: Omit<VentaEstampilla, "id" | "total" | "fecha">,
+  venta: NuevaVentaEstampilla,
 ): Promise<unknown> {
   return solicitarJson("estampillas/ventas", {
     method: "POST",
