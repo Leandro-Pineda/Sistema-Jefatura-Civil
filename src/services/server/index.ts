@@ -1463,22 +1463,20 @@ const paginasPublicas = new Set([
   "seguridad.html",
 ]);
 
-if (process.env.VERCEL !== "1") {
-  app.use("/assets", express.static(path.join(raizProyecto, "assets")));
-  app.use("/dist", express.static(path.join(raizProyecto, "dist")));
+app.use("/assets", express.static(path.join(raizProyecto, "assets")));
+app.use("/dist", express.static(path.join(raizProyecto, "dist")));
 
-  app.get("/", (_req: Request, res: Response) => {
-    res.sendFile(path.join(raizProyecto, "index.html"));
-  });
+app.get("/", (_req: Request, res: Response) => {
+  res.sendFile(path.join(raizProyecto, "index.html"));
+});
 
-  app.get("/:pagina", (req: Request, res: Response) => {
-    if (paginasPublicas.has(req.params.pagina)) {
-      res.sendFile(path.join(raizProyecto, req.params.pagina));
-      return;
-    }
-    res.sendStatus(404);
-  });
-}
+app.get("/:pagina", (req: Request, res: Response) => {
+  if (paginasPublicas.has(req.params.pagina)) {
+    res.sendFile(path.join(raizProyecto, req.params.pagina));
+    return;
+  }
+  res.sendStatus(404);
+});
 
 export async function iniciarServidor(): Promise<void> {
   await asegurarServicios();
